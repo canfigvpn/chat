@@ -122,8 +122,42 @@ function send(type,data={}){state.connections.forEach(c=>{if(c.open)try{c.send({
 function connect(id){if(!id||id===state.peer?.id||state.connections.has(id))return;let c=state.peer.connect(id,{reliable:true,serialization:'binary'});setup(c)}
 function setup(c){if(state.connections.has(c.peer))return;state.connections.set(c.peer,c);c.peerName='عضو '+c.peer.slice(0,5);c.on('open',()=>{status('اتصال P2P برقرار · '+state.connections.size+' عضو');peersUI();c.send({type:'welcome',data:{name:state.name},from:state.name});if(state.isHost&&v.src)sendMediaTo(c);sendSync(c)});c.on('data',d=>receive(c,d));c.on('close',()=>{state.connections.delete(c.peer);peersUI();msg('سیستم','اتصال یک عضو قطع شد',true);status(state.connections.size?'اتصال فعال':'اتصال قطع شد');if(!state.isHost&&state.roomId)setTimeout(()=>connect(state.roomId),1800)});c.on('error',console.warn)}
 function makePeer(id){if(!window.Peer){status('PeerJS بارگذاری نشد؛ اتصال اینترنت را بررسی کنید');return}state.peer=new Peer(id||undefined,{debug:0});state.peer.on('open',pid=>{if(!state.roomId)state.roomId=pid;roomLabel();status('شناسه اتاق آماده');$('roomInput').value=state.roomId;$('shareRoom').disabled=false;history.replaceState(null,'',link(state.roomId));if(state.isHost)msg('سیستم','اتاق ایجاد شد؛ لینک دعوت را ارسال کنید.',true);else connect(state.roomId)});state.peer.on('connection',setup);state.peer.on('disconnected',()=>{status('قطع سیگنال؛ تلاش مجدد…');try{state.peer.reconnect()}catch(e){setTimeout(()=>makePeer(state.roomId),2500)}});state.peer.on('error',e=>{status('خطای اتصال: '+e.type);if(e.type==='unavailable-id'&&state.isHost){state.roomId='';makePeer()}})}
-function receive(c,d){if(d instanceof ArrayBuffer||d instanceof Blob){if(state.isHost)state.connections.forEach(other=>{if(other!==c&&other.open)try{other.send(d)}catch(e){}});if(state.transfer){state.transfer.parts.push(d);state.transfer.got+=d.size||d.byteLength||0;if(state.transfer.got>=state.transfer.size){let t=state.transfer;state.transfer=null;let blob=new Blob(t.parts,{type:t.mime||'application/octet-stream'});state.files.set(t.id,{blob,name:t.name});msg('سیستم','فایل دریافت شد: '+t.name,true);if(t.kind==='media')setMedia(URL.createObjectURL(blob),t.name,false);if(t.kind==='subtitle')addSubtitle(blob,t.name);if(t.kind==='audio')setAudio(blob,t.name)}}return}
-if(!d||typeof d!=='object')return;let {type,data={},from='عضو'}=d;if(state.isHost&&['chat','sync','play','pause','seek','transfer-start','file-offer'].includes(type)){state.connections.forEach(other=>{if(other!==c&&other.open)try{other.send(d)}catch(e){}});if(type==='play'){v.currentTime=data.time||0;v.play().catch(()=>{})}else if(type==='pause'){v.currentTime=data.time||0;v.pause()}else if(type==='seek'&&Number.isFinite(data.time))v.currentTime=data.time;else if(type==='sync'&&data.src){if(v.src!==data.src)setMedia(data.src,data.name,false);sync(data)}}switch(type){case'welcome':c.peerName=data.name||c.peerName;peersUI();msg('سیستم',c.peerName+' وارد اتاق شد',true);break;case'chat':msg(from,data.text);break;case'sync':if(!state.isHost){if(data.src&&v.src!==data.src)setMedia(data.src,data.name,false);sync(data)}break;case'play':if(!state.isHost){v.currentTime=data.time||0;v.play().catch(()=>{})}break;case'pause':if(!state.isHost){v.currentTime=data.time||0;v.pause()}break;case'seek':if(!state.isHost&&Number.isFinite(data.time))v.currentTime=data.time;break;case'transfer-start':state.transfer={id:data.id,name:data.name,size:data.size,mime:data.mime,kind:data.kind,parts:[],got:0};msg('سیستم','دریافت فایل: '+data.name,true);break;case'voice-state':msg('سیستم',from+(data.on?' وارد ویس شد':' از ویس خارج شد'),true);break;case'voice-signal':voiceSignal(c.peer,data);break;case'ping':c.send({type:'pong',data:{time:data.time}});break}}
+function receive(c,d){
+ if(d instanceof ArrayBuffer||d instanceof Blob){
+  if(state.isHost){state.connections.forEach(other=>{if(other!==c&&other.open){try{other.send(d)}catch(e){}}});}
+  if(state.transfer){
+   state.transfer.parts.push(d);state.transfer.got+=d.size||d.byteLength||0;
+   if(state.transfer.got>=state.transfer.size){
+    let t=state.transfer;state.transfer=null;let blob=new Blob(t.parts,{type:t.mime||'application/octet-stream'});state.files.set(t.id,{blob,name:t.name});msg('سیستم','فایل دریافت شد: '+t.name,true);
+    if(t.kind==='media')setMedia(URL.createObjectURL(blob),t.name,false);
+    if(t.kind==='subtitle')addSubtitle(blob,t.name);
+    if(t.kind==='audio')setAudio(blob,t.name);
+   }
+  }
+  return;
+ }
+ if(!d||typeof d!=='object')return;
+ let {type,data={},from='عضو'}=d;
+ if(state.isHost&&['chat','sync','play','pause','seek','transfer-start','file-offer'].includes(type)){
+  state.connections.forEach(other=>{if(other!==c&&other.open){try{other.send(d)}catch(e){}}});
+  if(type==='play'){v.currentTime=data.time||0;v.play().catch(()=>{});}
+  else if(type==='pause'){v.currentTime=data.time||0;v.pause();}
+  else if(type==='seek'&&Number.isFinite(data.time))v.currentTime=data.time;
+  else if(type==='sync'&&data.src){if(v.src!==data.src)setMedia(data.src,data.name,false);sync(data);}
+ }
+ switch(type){
+  case'welcome':c.peerName=data.name||c.peerName;peersUI();msg('سیستم',c.peerName+' وارد اتاق شد',true);break;
+  case'chat':msg(from,data.text);break;
+  case'sync':if(!state.isHost){if(data.src&&v.src!==data.src)setMedia(data.src,data.name,false);sync(data);}break;
+  case'play':if(!state.isHost){v.currentTime=data.time||0;v.play().catch(()=>{});}break;
+  case'pause':if(!state.isHost){v.currentTime=data.time||0;v.pause();}break;
+  case'seek':if(!state.isHost&&Number.isFinite(data.time))v.currentTime=data.time;break;
+  case'transfer-start':state.transfer={id:data.id,name:data.name,size:data.size,mime:data.mime,kind:data.kind,parts:[],got:0};msg('سیستم','دریافت فایل: '+data.name,true);break;
+  case'voice-state':msg('سیستم',from+(data.on?' وارد ویس شد':' از ویس خارج شد'),true);break;
+  case'voice-signal':voiceSignal(c.peer,data);break;
+  case'ping':c.send({type:'pong',data:{time:data.time}});break;
+ }
+}
 function sync(d){if(d.time!=null&&Math.abs(v.currentTime-d.time)>1.4)v.currentTime=d.time;if(d.paused)v.pause();else if(v.paused)v.play().catch(()=>{});if(d.rate)v.playbackRate=d.rate}
 function sendSync(c){let d={src:v.currentSrc||v.src,name:$('mediaName').textContent,time:v.currentTime||0,paused:v.paused,rate:v.playbackRate};if(c)c.send({type:'sync',data:d,from:state.name});else send('sync',d)}
 function setMedia(src,name,notify=true){clearTracks();v.src=src;v.load();$('empty').classList.add('hidden');$('mediaName').textContent=name||'رسانه انتخاب شده';$('mediaType').textContent='P2P PLAYER';$('play').textContent='▶';v.play().catch(()=>{});scan();if(notify)send('sync',{src,name,time:0,paused:false,rate:1})}
