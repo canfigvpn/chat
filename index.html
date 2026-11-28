@@ -113,7 +113,7 @@ body{min-width:300px}
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id),v=$('video');let currentUrl=null,subtitleUrl=null,externalAudioUrl=null,speedIndex=0,speeds=[1,.75,1.25,1.5,2],localAudio=null;
-const state={peer:null,roomId:'',isHost:false,connections:new Map(),name:localStorage.getItem('roomName')||'User-'+Math.random().toString(36).slice(2,6),files:new Map(),transfer:null};
+const state={peer:null,roomId:'',isHost:false,connections:new Map(),name:localStorage.getItem('roomName')||'User-'+Math.random().toString(36).slice(2,6),files:new Map(),transfers:new Map()};
 function fmt(s){if(!isFinite(s)||s<0)s=0;let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=Math.floor(s%60);return h?String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')}
 function link(id){let u=new URL(location.href);u.searchParams.set('room',id);return u.toString()}function status(s){$('peerStatus').textContent=s}function roomLabel(){$('roomTag').textContent=state.roomId?'Room '+state.roomId.slice(0,8):'No room'}
 function peersUI(){$('onlineCount').textContent=(state.connections.size+1)+' نفر';$('peerList').replaceChildren();let me=document.createElement('span');me.className='peerchip';me.textContent=state.name+' (شما)';$('peerList').append(me);state.connections.forEach(c=>{let p=document.createElement('span');p.className='peerchip';p.textContent=c.peerName||c.peer.slice(0,8);$('peerList').append(p)})}
@@ -152,7 +152,7 @@ function receive(c,d){
   case'play':if(!state.isHost){v.currentTime=data.time||0;v.play().catch(()=>{});}break;
   case'pause':if(!state.isHost){v.currentTime=data.time||0;v.pause();}break;
   case'seek':if(!state.isHost&&Number.isFinite(data.time))v.currentTime=data.time;break;
-  case'transfer-start':state.transfer={id:data.id,name:data.name,size:data.size,mime:data.mime,kind:data.kind,parts:[],got:0};msg('سیستم','دریافت فایل: '+data.name,true);break;
+  case'transfer-start':state.transfers.set(c.peer,{id:data.id,name:data.name,size:data.size,mime:data.mime,kind:data.kind,parts:[],got:0});msg('سیستم','دریافت فایل: '+data.name,true);break;
   case'voice-state':msg('سیستم',from+(data.on?' وارد ویس شد':' از ویس خارج شد'),true);break;
   case'voice-signal':voiceSignal(c.peer,data);break;
   case'ping':c.send({type:'pong',data:{time:data.time}});break;
@@ -169,7 +169,7 @@ async function sendBlob(c,blob,name,kind){let id=Math.random().toString(36).slic
 function distribute(blob,name,kind){state.connections.forEach(c=>{if(c.open)sendBlob(c,blob,name,kind)});msg('سیستم','ارسال '+name+' به اعضای متصل آغاز شد',true)}
 function sendMediaTo(c){if(currentUrl&&currentUrl.startsWith('blob:')){let item=state.files.get(currentUrl);if(item)sendBlob(c,item.blob,item.name,'media')}else if(v.src)c.send({type:'sync',data:{src:v.src,name:$('mediaName').textContent,time:v.currentTime,paused:v.paused,rate:v.playbackRate},from:state.name})}
 function hostJoin(){if(state.peer)state.peer.destroy();state.connections.clear();state.isHost=false;state.roomId='';let room=$('roomInput').value.trim();if(room){try{let u=new URL(room);room=u.searchParams.get('room')||room}catch(e){}state.roomId=room;makePeer(room)}else{state.isHost=true;makePeer()}}
-function copyInvite(){let l=link(state.roomId);navigator.clipboard?.writeText(l).then(()=>status('لینک دعوت کپی شد')).catch(()=>prompt('لینک دعوت را کپی کنید',l))}
+function copyInvite(){let l=link(state.roomId);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(()=>status('لینک دعوت کپی شد')).catch(()=>prompt('لینک دعوت را کپی کنید',l));else prompt('لینک دعوت را کپی کنید',l)}
 $('createRoom').onclick=()=>{$('roomInput').value='';hostJoin()};$('joinRoom').onclick=hostJoin;$('shareRoom').onclick=copyInvite;$('nameBtn').onclick=()=>{let n=prompt('نام نمایشی',state.name);if(n&&n.trim()){state.name=n.trim().slice(0,24);localStorage.setItem('roomName',state.name);peersUI()}}
 $('videoFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(f);state.files.set(currentUrl,{blob:f,name:f.name});setMedia(currentUrl,f.name);distribute(f,f.name,'media');e.target.value=''};$('pickVideo').onclick=()=>$('videoFile').click();
 $('loadUrl').onclick=()=>{let u=$('mediaUrl').value.trim();try{new URL(u);currentUrl=u;setMedia(u,u.split('/').pop().split('?')[0]||'رسانه آنلاین');send('sync',{src:u,name:$('mediaName').textContent,time:0,paused:false,rate:1})}catch{$('mediaName').textContent='لینک نامعتبر'}};
