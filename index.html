@@ -186,7 +186,7 @@ let stream=null,voicePC=new Map();async function startVoice(){try{stream=await n
   pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.google.com:19302'}]});voicePC.set(id,pc);
   stream.getTracks().forEach(track=>pc.addTrack(track,stream));
   pc.ontrack=e=>{let audio=document.getElementById('voice-'+id)||document.createElement('audio');audio.id='voice-'+id;audio.autoplay=true;audio.playsInline=true;audio.srcObject=e.streams[0];document.body.append(audio);};
-  pc.onicecandidate=e=>{if(e.candidate){let conn=state.connections.get(id);if(conn&&conn.open)conn.send({type:'voice-signal',data:{candidate:e.candidate},from:state.name);}};
+  pc.onicecandidate=e=>{if(e.candidate){let conn=state.connections.get(id);if(conn&&conn.open)conn.send({type:'voice-signal',data:{candidate:e.candidate},from:state.name});}};
   await pc.setRemoteDescription(d.offer);let answer=await pc.createAnswer();await pc.setLocalDescription(answer);let conn=state.connections.get(id);if(conn&&conn.open)conn.send({type:'voice-signal',data:{answer:pc.localDescription},from:state.name});
  }else if(d.answer&&pc){await pc.setRemoteDescription(d.answer);}
  else if(d.candidate&&pc){await pc.addIceCandidate(d.candidate);}
