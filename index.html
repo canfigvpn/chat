@@ -8,6 +8,87 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202631 0,transparent 55%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{border:0;cursor:pointer;color:inherit}button:disabled{opacity:.4;cursor:not-allowed}.app{max-width:1180px;margin:auto;padding:20px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;letter-spacing:.5px}.logo{width:38px;height:38px;border-radius:13px;background:var(--accent);color:#111;display:grid;place-items:center;font-weight:900}.roominfo{display:flex;gap:8px;align-items:center}.pill{font-size:12px;color:var(--muted);background:#191d24;border:1px solid var(--line);border-radius:100px;padding:8px 11px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffbb55;margin-left:6px}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:16px}.card{background:linear-gradient(160deg,#171b22,#12151a);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 12px 30px #0002}.video-wrap{position:relative;background:#050607;border-radius:15px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}.video-wrap video{width:100%;height:100%;object-fit:contain;background:#000}.empty{position:absolute;text-align:center;padding:20px;color:#7e8997;pointer-events:none}.empty .big{font-size:48px;color:var(--accent);margin-bottom:8px}.filebar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.btn{border-radius:11px;padding:10px 13px;background:var(--panel2);border:1px solid var(--line);font-size:13px}.btn.primary{background:var(--accent);color:#111;font-weight:750}.btn.ghost{background:transparent}.btn.small{padding:7px 10px;font-size:12px}.input{background:#0d1015;border:1px solid var(--line);border-radius:11px;padding:11px 12px;color:var(--text);outline:none;min-width:0}.input:focus{border-color:#9fcf58}.urlrow{display:flex;gap:8px}.urlrow input{flex:1;min-width:0}.titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:13px 0 5px}.nowtitle{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sub{color:var(--muted);font-size:12px}.controls{display:flex;align-items:center;gap:8px;justify-content:center;margin:14px 0}.control{width:42px;height:42px;border-radius:13px;background:#222832;display:grid;place-items:center;font-size:17px}.control.play{width:54px;height:54px;background:var(--accent);color:#121510;font-size:20px}.seekrow{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted)}input[type=range]{accent-color:var(--accent);width:100%}.trackrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.trackrow select{width:100%}.chathead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.chatbox{height:clamp(280px,44vh,470px);overflow:auto;display:flex;flex-direction:column;gap:11px;padding:3px}.message{font-size:13px;line-height:1.6;overflow-wrap:anywhere}.message .name{font-size:11px;color:var(--accent);font-weight:700;margin-bottom:2px}.sysmsg{font-size:11px;color:var(--muted);text-align:center;padding:7px}.chatinput{display:flex;gap:8px;margin-top:12px}.chatinput input{flex:1;width:100%}.voice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#101319}.voicebtn{background:#262c35;border-radius:12px;padding:10px 12px;font-size:12px}.voicebtn.active{background:#742b37}.notice{font-size:11px;color:#c5a96c;line-height:1.7;margin-top:12px}.settings{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hidden{display:none!important}.footer{color:#697383;font-size:11px;text-align:center;margin:22px 0 0}.trackinfo{font-size:11px;color:var(--muted);margin-top:7px;min-height:16px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.app{padding:12px}.card{padding:13px}.chatbox{height:300px}.roominfo .pill:nth-child(2){display:none}.top{margin-bottom:12px}}
 @media(max-width:430px){.brand{font-size:16px}.pill{padding:7px 9px}.filebar .btn{flex:1}.trackrow{grid-template-columns:1fr}.controls{gap:6px}.control{width:38px;height:38px}.control.play{width:48px;height:48px}}
+
+/* SMOOTH MODERN NAVBAR / CARD DESIGN + RESPONSIVE 300px–1280px */
+:root{--surface-glass:rgba(22,26,33,.88);--surface-soft:rgba(30,35,43,.72);--line-soft:rgba(255,255,255,.075);--accent-glow:rgba(185,243,107,.14)}
+body{min-width:300px}
+.app{width:100%;max-width:1280px;margin-inline:auto;padding:clamp(8px,2vw,24px) clamp(8px,2vw,20px) 36px}
+.top{flex-wrap:wrap;margin-bottom:clamp(12px,2vw,22px)}
+.brand{min-width:0}
+.roominfo{flex-wrap:wrap;justify-content:flex-end}
+.layout{grid-template-columns:minmax(0,1.65fr) minmax(0,.85fr);gap:clamp(10px,1.6vw,18px);align-items:start}
+.card{min-width:0;border-radius:clamp(15px,2vw,22px);padding:clamp(10px,1.6vw,18px);background:linear-gradient(145deg,rgba(24,28,35,.96),rgba(15,18,23,.94));border:1px solid var(--line-soft);box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.025);transition:border-color .25s,transform .25s,box-shadow .25s}
+.btn,.control,.voicebtn,.input,.pill,.voice{border-radius:14px;transition:background .22s,border-color .22s,transform .22s,box-shadow .22s}
+.btn{border:1px solid rgba(255,255,255,.06);background:linear-gradient(145deg,#222832,#1a1f27);white-space:normal;line-height:1.45}
+.btn.primary{background:linear-gradient(135deg,#c8f77e,#a9e85b);box-shadow:0 5px 16px var(--accent-glow);border-color:transparent}
+.btn:active,.control:active,.voicebtn:active{transform:scale(.97)}
+.input{width:100%;border:1px solid rgba(255,255,255,.08);background:rgba(9,12,16,.72)}
+.input:focus{border-color:rgba(185,243,107,.65);box-shadow:0 0 0 3px rgba(185,243,107,.08)}
+.filebar{gap:8px}
+.filebar .btn{flex:0 1 auto}
+.urlrow{align-items:stretch}
+.urlrow .btn{flex:0 0 auto}
+.video-wrap{border:1px solid rgba(255,255,255,.04)}
+.controls{gap:clamp(5px,1vw,9px)}
+.control{background:linear-gradient(145deg,#29313b,#1d232c);border:1px solid rgba(255,255,255,.04)}
+.control.play{box-shadow:0 6px 20px var(--accent-glow)}
+.chatbox{border:1px solid rgba(255,255,255,.035);border-radius:14px;background:rgba(8,10,13,.25);padding:10px}
+.chatinput{min-width:0}
+.chatinput input{min-width:0}
+.voice{background:linear-gradient(145deg,#171c23,#11151a);border-color:rgba(255,255,255,.07)}
+@media(max-width:850px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .app{padding:12px 10px 28px}
+ .card{padding:clamp(10px,2.5vw,14px)}
+ .chatbox{height:clamp(240px,38vh,340px)}
+ .top{align-items:flex-start}
+ .roominfo .pill:nth-child(2){display:none}
+}
+@media(max-width:600px){
+ .top{gap:9px}
+ .brand{font-size:clamp(14px,4vw,17px);gap:8px}
+ .logo{width:34px;height:34px;border-radius:11px}
+ .roominfo{gap:5px}
+ .pill{font-size:11px;padding:7px 9px}
+ .filebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .filebar .btn{width:100%;min-width:0;padding:9px 7px;font-size:12px}
+ .urlrow{display:flex;flex-direction:column}
+ .urlrow .btn{width:100%}
+ .titlebar{flex-wrap:wrap}
+ .nowtitle{max-width:calc(100% - 65px)}
+ .trackrow{grid-template-columns:minmax(0,1fr)}
+ .controls{margin:11px 0}
+ .control{width:clamp(34px,10vw,40px);height:clamp(34px,10vw,40px);border-radius:12px;font-size:15px}
+ .control.play{width:clamp(44px,12vw,50px);height:clamp(44px,12vw,50px)}
+ .seekrow{gap:6px}
+ .settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .settings .btn{padding:8px 5px;font-size:11px}
+ .chatinput{gap:6px}
+ .chatinput .btn{padding:9px 10px}
+ .voice{padding:10px;gap:8px}
+ .voicebtn{padding:9px 10px;white-space:nowrap}
+}
+@media(max-width:360px){
+ .app{padding:8px 7px 24px}
+ .card{padding:9px;border-radius:15px}
+ .roominfo .pill{font-size:10px;padding:6px 7px}
+ .filebar{gap:6px}
+ .filebar .btn{font-size:11px;padding:8px 5px}
+ .controls{gap:4px}
+ .control{width:32px;height:32px;font-size:13px}
+ .control.play{width:42px;height:42px}
+ .chatinput .btn{padding:8px}
+ .voice{align-items:flex-start;flex-direction:column}
+ .voicebtn{width:100%}
+}
+@media(max-width:320px){
+ .brand .sub{display:none}
+ .top{align-items:center}
+ .roominfo{margin-inline-start:auto}
+ .filebar{grid-template-columns:1fr}
+ .seekrow span{font-size:10px}
+}
+
 </style>
 </head>
 <body><main class="app">
