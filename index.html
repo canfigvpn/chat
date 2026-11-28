@@ -139,7 +139,7 @@ function receive(c,d){
  }
  if(!d||typeof d!=='object')return;
  let {type,data={},from='عضو'}=d;
- if(state.isHost&&['chat','sync','play','pause','seek','transfer-start','file-offer'].includes(type)){
+ if(state.isHost&&['chat','sync','play','pause','seek','transfer-start','file-offer','audio-select','subtitle-select'].includes(type)){
   state.connections.forEach(other=>{if(other!==c&&other.open){try{other.send(d)}catch(e){}}});
   if(type==='play'){v.currentTime=data.time||0;v.play().catch(()=>{});}
   else if(type==='pause'){v.currentTime=data.time||0;v.pause();}
@@ -153,7 +153,7 @@ function receive(c,d){
   case'play':if(!state.isHost){v.currentTime=data.time||0;v.play().catch(()=>{});}break;
   case'pause':if(!state.isHost){v.currentTime=data.time||0;v.pause();}break;
   case'seek':if(!state.isHost&&Number.isFinite(data.time))v.currentTime=data.time;break;
-  case'transfer-start':state.transfers.set(c.peer,{id:data.id,name:data.name,size:data.size,mime:data.mime,kind:data.kind,parts:[],got:0});msg('سیستم','دریافت فایل: '+data.name,true);break;
+  case'audio-select':selectAudio(data.index);break;case'subtitle-select':selectSubtitle(data.index);break;case'transfer-start':state.transfers.set(c.peer,{id:data.id,name:data.name,size:data.size,mime:data.mime,kind:data.kind,parts:[],got:0});msg('سیستم','دریافت فایل: '+data.name,true);break;
   case'voice-state':msg('سیستم',from+(data.on?' وارد ویس شد':' از ویس خارج شد'),true);if(state.isHost&&data.on&&stream)voiceMake(c.peer);break;
   case'voice-signal':voiceSignal(c.peer,data);break;
   case'ping':c.send({type:'pong',data:{time:data.time}});break;
@@ -163,7 +163,7 @@ function sync(d){if(d.time!=null&&Math.abs(v.currentTime-d.time)>1.4)v.currentTi
 function sendSync(c){let d={src:v.currentSrc||v.src,name:$('mediaName').textContent,time:v.currentTime||0,paused:v.paused,rate:v.playbackRate};if(c)c.send({type:'sync',data:d,from:state.name});else send('sync',d)}
 function setMedia(src,name,notify=true){clearTracks();v.src=src;v.load();$('empty').classList.add('hidden');$('mediaName').textContent=name||'رسانه انتخاب شده';$('mediaType').textContent='P2P PLAYER';$('play').textContent='▶';v.play().catch(()=>{});scan();if(notify)send('sync',{src,name,time:0,paused:false,rate:1})}
 function scan(){setTimeout(()=>{let a=v.audioTracks;if(a&&a.length){$('audioTracks').innerHTML='';for(let i=0;i<a.length;i++){let o=document.createElement('option');o.value=i;o.textContent=a[i].label||a[i].language||'Audio '+(i+1);$('audioTracks').append(o)}a.onchange=()=>{for(let i=0;i<a.length;i++)a[i].enabled=i===Number($('audioTracks').value)}}let t=v.textTracks;if(t)for(let i=0;i<t.length;i++){let o=document.createElement('option');o.value=i;o.textContent=t[i].label||'Subtitle '+(i+1);$('subTracks').append(o)}},400)}
-function clearTracks(){v.querySelectorAll('track').forEach(t=>t.remove());$('audioTracks').innerHTML='<option value="-1">صدای اصلی / انتخاب ترک صوتی</option>';$('subTracks').innerHTML='<option value="-1">زیرنویس: خاموش</option>'}
+function selectAudio(index){let a=v.audioTracks;if(a)for(let i=0;i<a.length;i++)a[i].enabled=i===Number(index);if(localAudio){localAudio.pause();localAudio=null;v.muted=false}}function selectSubtitle(index){for(let i=0;i<v.textTracks.length;i++)v.textTracks[i].mode=i===Number(index)?'showing':'disabled'}function clearTracks(){v.querySelectorAll('track').forEach(t=>t.remove());$('audioTracks').innerHTML='<option value="-1">صدای اصلی / انتخاب ترک صوتی</option>';$('subTracks').innerHTML='<option value="-1">زیرنویس: خاموش</option>'}
 function srtvtt(t){let lines=t.replace(/\r/g,'').split('\n').map(line=>line.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2'));return 'WEBVTT'+String.fromCharCode(10)+String.fromCharCode(10)+lines.join(String.fromCharCode(10))}function addSubtitle(blob,name){if(subtitleUrl)URL.revokeObjectURL(subtitleUrl);subtitleUrl=URL.createObjectURL(blob);let tr=document.createElement('track');tr.kind='subtitles';tr.label=name;tr.srclang='fa';tr.src=subtitleUrl;tr.default=true;v.append(tr);setTimeout(()=>{tr.track.mode='showing';let o=document.createElement('option');o.value=v.textTracks.length-1;o.textContent=name;$('subTracks').append(o);$('subTracks').value=o.value},300)}
 function setAudio(blob,name){if(externalAudioUrl)URL.revokeObjectURL(externalAudioUrl);externalAudioUrl=URL.createObjectURL(blob);if(localAudio)localAudio.pause();localAudio=new Audio(externalAudioUrl);localAudio.currentTime=v.currentTime;localAudio.volume=v.volume;localAudio.play().catch(()=>{});v.muted=true;$('trackInfo').textContent='صدای خارجی فعال: '+name}
 async function sendBlob(c,blob,name,kind){let id=Math.random().toString(36).slice(2);c.send({type:'transfer-start',data:{id,name,size:blob.size,mime:blob.type,kind},from:state.name});for(let p=0;p<blob.size;p+=48*1024){while(c.dataChannel&&c.dataChannel.bufferedAmount>512*1024)await new Promise(r=>setTimeout(r,30));c.send(blob.slice(p,p+48*1024))}}
