@@ -125,10 +125,11 @@ function makePeer(id){if(!window.Peer){status('PeerJS بارگذاری نشد؛ 
 function receive(c,d){
  if(d instanceof ArrayBuffer||d instanceof Blob){
   if(state.isHost){state.connections.forEach(other=>{if(other!==c&&other.open){try{other.send(d)}catch(e){}}});}
-  if(state.transfer){
-   state.transfer.parts.push(d);state.transfer.got+=d.size||d.byteLength||0;
-   if(state.transfer.got>=state.transfer.size){
-    let t=state.transfer;state.transfer=null;let blob=new Blob(t.parts,{type:t.mime||'application/octet-stream'});state.files.set(t.id,{blob,name:t.name});msg('سیستم','فایل دریافت شد: '+t.name,true);
+  let transfer=state.transfers.get(c.peer);
+  if(transfer){
+   transfer.parts.push(d);transfer.got+=d.size||d.byteLength||0;
+   if(transfer.got>=transfer.size){
+    let t=transfer;state.transfers.delete(c.peer);let blob=new Blob(t.parts,{type:t.mime||'application/octet-stream'});state.files.set(t.id,{blob,name:t.name});msg('سیستم','فایل دریافت شد: '+t.name,true);
     if(t.kind==='media')setMedia(URL.createObjectURL(blob),t.name,false);
     if(t.kind==='subtitle')addSubtitle(blob,t.name);
     if(t.kind==='audio')setAudio(blob,t.name);
