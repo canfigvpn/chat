@@ -1,4 +1,4 @@
-name: Deploy Watch Party to GitHub Pages
+name: Build and deploy ROOM to GitHub Pages
 on:
   push:
     branches: [main]
@@ -11,7 +11,7 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  build-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -19,6 +19,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download pinned runtime libraries
+        run: |
+          mkdir -p vendor
+          curl --fail --silent --show-error --location https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js -o vendor/peerjs.min.js
+          curl --fail --silent --show-error --location https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.18/hls.min.js -o vendor/hls.min.js
+          test -s vendor/peerjs.min.js
+          test -s vendor/hls.min.js
+      - name: Validate project files
+        run: |
+          test -s index.html
+          test -s src/main.js
+          test -s styles/app.css
+          test -s sw.js
+          grep -q 'src/main.js' index.html
+          grep -q 'PeerJS' README.md
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
