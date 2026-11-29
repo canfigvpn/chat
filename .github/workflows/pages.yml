@@ -19,6 +19,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node for syntax validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Download pinned runtime libraries
         run: |
           mkdir -p vendor
@@ -26,14 +30,19 @@ jobs:
           curl --fail --silent --show-error --location https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.18/hls.min.js -o vendor/hls.min.js
           test -s vendor/peerjs.min.js
           test -s vendor/hls.min.js
-      - name: Validate project files
+      - name: Validate sources
         run: |
           test -s index.html
           test -s src/main.js
+          test -s src/runtime.js
           test -s styles/app.css
           test -s sw.js
           grep -q 'src/main.js' index.html
           grep -q 'PeerJS' README.md
+          node --check src/main.js
+          node --check src/runtime.js
+          node --check src/register-sw.js
+          for file in src/modules/*.js; do node --check "$file"; done
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
