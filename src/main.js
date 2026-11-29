@@ -1,4 +1,5 @@
-// ROOM v1 entry; legacy runtime is staged for modular migration.
+// ROOM v1 entry: feature bootstrap + original room runtime.
+import "./runtime.js";
 import { initRoom } from "./modules/room.js";
 import { initPlayer } from "./modules/player.js";
 import { initChat } from "./modules/chat.js";
