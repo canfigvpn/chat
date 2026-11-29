@@ -1,27 +1,27 @@
-# ROOM — Watch Together (No Sign-up P2P)
+# ROOM — Watch Together (P2P / no sign-up)
 
-This is a browser-based peer-to-peer watch room. No user registration, passwords, API keys, or credentials are required.
+ROOM is a free static-first watch-party web app. No account, signup, API key or server purchase is required for the initial version.
 
-## Use
-1. Open the published site over HTTPS.
-2. On the host device, click **Create Room**.
-3. Click **Copy Invite** and send the generated room link to the people you want to invite.
-4. Guests open the invite link. If the link is unavailable, paste the room ID into the field and press **Join Room**.
-5. The host can select a local media file; it is sent peer-to-peer to currently connected guests (and to later guests when the host still has the file in memory). Files larger than 512 MB are blocked to avoid mobile memory exhaustion.
-6. Features include synchronized play/pause, seeking, speed, subtitle/audio track selection, text chat, file sharing/downloads, and small-group voice.
+## Current features
+- Create/join rooms via invite URL or room ID (PeerJS/WebRTC P2P).
+- Host-led video sync (play/pause/seek/rate and periodic sync), local video selection and direct URL.
+- Chat, subtitles, external audio, file sharing and small-room voice prototype.
+- Persian RTL responsive UI; GitHub Pages hosting; PWA install/cache shell.
+- Runtime libraries are downloaded by GitHub Actions at pinned versions and included in deployed artifact under local vendor paths. No CDN runtime dependency.
 
-## Deployment
-The repository includes a GitHub Actions workflow at `.github/workflows/pages.yml` for GitHub Pages. Enable Pages in repository Settings → Pages → Build and deployment → Source: GitHub Actions if it is not already enabled. Subsequent pushes to `main` trigger deployment. The Pages address is shown in the workflow deployment output.
+## Publish
+GitHub Actions downloads pinned vendor assets, checks required files and deploys Pages on push to main. In Settings → Pages choose GitHub Actions as source if needed.
 
-## Technical / limitations
-- PeerJS's public signaling service is used to establish WebRTC connections. The service is external and availability is not controlled by this repository.
-- Media, chat, and file payloads travel directly between peers (with the room host relaying guest messages/files for the room). No permanent backend/database is included; chat history is only on connected devices and is not retained after the page is closed.
-- The room ID/invite link is effectively a bearer invite. Anyone possessing it may attempt to join. There is no password, account, server-side moderation, or robust identity verification.
-- Voice uses host-centered WebRTC and a public STUN server. No TURN relay is configured; some restrictive networks will prevent voice connectivity. The host must enter voice for the group voice hub to work.
-- WebRTC voice is designed for small rooms; increasing participants substantially will degrade performance.
-- Browser codecs, external URLs, embedded audio-track discovery, subtitles, and autoplay behavior vary by device/browser. HLS playback is not guaranteed in every browser.
-- Local media file transfer is peer-to-peer and memory-buffered, with a 512 MB limit. Large transfers may be slow or fail on mobile browsers.
-- This is not a full production backend. It is an account-free P2P prototype with no server persistence, TURN infrastructure, server-side security enforcement, or guaranteed uptime.
+## Limitations
+- GitHub Pages hosts static files only. No permanent chat history, database, server-side moderation or identity verification.
+- PeerJS public signaling is external; payloads are WebRTC P2P where network conditions permit. TURN relay is not configured; voice may fail on restrictive networks.
+- Invite links act as bearer access. Share only with trusted people.
+- File transfers are memory-buffered and have a conservative 512 MB limit; mobile/browser constraints apply.
+- Browser codec and HLS support vary. HLS.js is included locally in deployment; current player migration remains staged.
+- This is an evolving V1, not production large-room infrastructure. SFU/TURN would require separate services/cost.
+
+## Local development
+Serve over localhost/HTTPS (service workers and microphone permissions require a secure context). Vendor files are generated in CI; download the same pinned files into vendor for local testing.
 
 ## Privacy
-The application does not ask for registration or store chat/files on a database. PeerJS signaling is used to exchange connection information; peer-to-peer media/file transfer is intended to be direct. Share invite links only with people you trust.
+No registration. Name is stored locally in browser storage. Chat/files/media are not stored on a project server. PeerJS public signaling exchanges connection details. Avoid sharing invite links publicly.
